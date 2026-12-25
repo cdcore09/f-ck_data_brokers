@@ -5,3 +5,10 @@ dist/
 *.egg-info/
 update.txt
 message.txt
+
+# pixi environments
+.pixi/*
+!.pixi/config.toml
+
+# MacOS
+.DS_Store

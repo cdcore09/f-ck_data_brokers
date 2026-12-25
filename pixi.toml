@@ -1,0 +1,47 @@
+[workspace]
+# Project metadata and basic configuration
+authors = ["Cordero Core"] # Project authors
+channels = ["https://prefix.dev/conda-forge"] # Conda channels for dependencies
+name = "f-ck_data_brokers" # Project name
+platforms = ["osx-arm64", "linux-64", "linux-aarch64"] # Supported platforms for development and deployment
+version = "0.1.0" # Development workspace version; the tool's own version lives in src/fuck_data_brokers/__init__.py
+
+# The environment configurations for different development scenarios
+[environments]
+default = { features = ["dev", "pre-commit", "gh-cli", "okf"], solve-group = "default" } # The default development environment with the test tools, pre-commit, GitHub CLI, and OKF agent memory
+
+# The project dependencies
+# The tool itself has no runtime dependencies; everything here is development tooling.
+[dependencies]
+
+# The project dependencies from PyPI
+[pypi-dependencies]
+
+# The main project tasks
+[tasks]
+
+# Dev feature: the Python and linter that CI uses (.github/workflows/tests.yml)
+[feature.dev.dependencies]
+python = "3.13.*"
+pyflakes = "==3.4.0"
+
+[feature.dev.tasks]
+test = { cmd = "python -m unittest", description = "Run the test suite, including the leak check" }
+lint = { cmd = "python -m pyflakes fuck_data_brokers.py src tests", description = "Run pyflakes the same way CI does" }
+
+# GitHub CLI feature for interacting with GitHub from the command line
+[feature.gh-cli.dependencies]
+gh = ">=2.0.0"
+
+# OKF feature providing the `okf` agent-memory CLI
+[feature.okf.dependencies]
+okf-agent-memory = ">=0.5.0,<0.6"
+
+# Pre-commit feature for code quality and consistency
+[feature.pre-commit.dependencies]
+pre-commit = ">=4.3.0"
+
+[feature.pre-commit.tasks]
+pre-commit-install = { cmd = "pre-commit install", description = "Install pre-commit hooks in the git repository" }
+pre-commit-all = { cmd = "pre-commit run --all-files", description = "Run pre-commit checks on all files" }
+pre-commit = { cmd = "pre-commit run", description = "Run pre-commit checks on staged files" }

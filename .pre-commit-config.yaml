@@ -1,0 +1,85 @@
+exclude: |
+  (?x)^(
+    pixi.lock|\.secrets\.baseline
+  )$
+
+ci:
+  autoupdate_commit_msg: "chore: update pre-commit hooks"
+  autofix_commit_msg: "style: pre-commit fixes"
+
+repos:
+  - repo: https://github.com/pre-commit/pre-commit-hooks
+    rev: "v4.6.0"
+    hooks:
+      - id: check-added-large-files
+      - id: check-case-conflict
+      - id: check-merge-conflict
+      - id: check-symlinks
+      - id: check-yaml
+      - id: debug-statements
+      - id: end-of-file-fixer
+        # Files that come from upstream (gary23w/f-ck_data_brokers) keep
+        # upstream's own formatting. The fixers, prettier, and codespell skip
+        # them so this branch never rewrites upstream code, docs, or data, and
+        # merges from upstream stay clean. check-yaml, the workflow schema
+        # checks, and detect-secrets still cover them.
+        exclude: &upstream |
+          (?x)^(
+            (src|tests|docs|assets)/.*|
+            (README|SECURITY|policy)\.md|
+            fuck_data_brokers\.py|pyproject\.toml|LICENSE|\.gitignore|\.gitattributes|
+            \.github/(dependabot\.yml|build-requirements\.txt|ISSUE_TEMPLATE/report-a-broker\.yml)|
+            \.github/workflows/(backup-codeberg|check-addresses|publish|remind-refresh|tests|update-brokers)\.yml
+          )$
+      - id: mixed-line-ending
+        exclude: *upstream
+      - id: trailing-whitespace
+        exclude: *upstream
+
+  - repo: https://github.com/pre-commit/mirrors-prettier
+    rev: "v3.1.0"
+    hooks:
+      - id: prettier
+        types_or: [yaml, markdown, html, css, scss, javascript, json]
+        args: [--prose-wrap=always]
+        # okf owns knowledge/ (prettier folds its frontmatter); the rest is upstream's.
+        exclude: |
+          (?x)^(
+            knowledge/.*|
+            (src|tests|docs|assets)/.*|
+            (README|SECURITY|policy)\.md|
+            \.github/(dependabot\.yml|ISSUE_TEMPLATE/report-a-broker\.yml)|
+            \.github/workflows/(backup-codeberg|check-addresses|publish|remind-refresh|tests|update-brokers)\.yml
+          )$
+
+  - repo: https://github.com/codespell-project/codespell
+    rev: "v2.3.0"
+    hooks:
+      - id: codespell
+        exclude: *upstream
+
+  - repo: local
+    hooks:
+      - id: disallow-caps
+        name: Disallow improper capitalization
+        language: pygrep
+        entry: Github
+        exclude: |
+          (?x)^(
+            \.pre-commit-config\.yaml|
+            (src|tests|docs|assets)/.*|
+            (README|SECURITY|policy)\.md|
+            fuck_data_brokers\.py|pyproject\.toml
+          )$
+
+  - repo: https://github.com/python-jsonschema/check-jsonschema
+    rev: "0.28.4"
+    hooks:
+      - id: check-dependabot
+      - id: check-github-workflows
+
+  - repo: https://github.com/Yelp/detect-secrets
+    rev: "v1.5.0"
+    hooks:
+      - id: detect-secrets
+        args: ["--baseline", ".secrets.baseline"]
